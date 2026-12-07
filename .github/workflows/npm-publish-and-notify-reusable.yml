@@ -1,36 +1,33 @@
-name: Publish package to NPM and send a notification
-# path to use it:
-# codex-team/github-workflows/tasks/npm-publish-and-notify-reusable.yml@main
+name: Publish package to NPM and send a notification (v2)
 
 on:
   workflow_call:
     secrets:
-      NPM_TOKEN:
-        required: true
       CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT:
         required: true
-        
-env:
-  NOTIFY_WEBHOOK_LINK: ${{ secrets.CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT }}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org/
+      - run: npm install --global npm@latest
       - run: yarn
       - run: yarn build
-      - run: yarn publish --access=public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      
-  notify: 
+      - run: npm publish --access public --provenance
+
+  notify:
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +38,7 @@ jobs:
       - name: Send a message
         uses: codex-team/action-codexbot-notify@v1
         with:
-          webhook: ${{ env.NOTIFY_WEBHOOK_LINK }}
+          webhook: ${{ secrets.CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT }}
           message: '📦 [${{ steps.package.outputs.name }}](${{ steps.package.outputs.npmjs-link }}) ${{ steps.package.outputs.version }} was published'
           parse_mode: 'markdown'
           disable_web_page_preview: true
