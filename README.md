@@ -1,28 +1,20 @@
 # github-workflows
 
-Reusable GitHub Actions workflows used by Editor.js repositories.
+Reusable GitHub Actions workflows and workflow templates used by Editor.js repositories.
 
-## Available workflows
+## Available workflow files
 
 ### Bump a package version in a pull request
 
 File: [`tasks/bump-node-package-version-in-pr.yml`](tasks/bump-node-package-version-in-pr.yml)
 
-This workflow runs on `pull_request`. It compares the package version in the pull request with the base branch. If the version is unchanged, it increments the patch version with Yarn and commits the change to the pull request branch. If the version was already changed in the pull request, it stops without adding another bump.
+This file compares the package version in a pull request with the base branch. If the version is unchanged, it increments the patch version with Yarn and commits the change to the pull request branch. If the version was already changed in the pull request, it stops without adding another bump.
 
-Call it from a repository workflow with:
-
-```yaml
-jobs:
-  bump-version:
-    uses: codex-team/github-workflows/tasks/bump-node-package-version-in-pr.yml@main
-```
-
-The calling repository must allow GitHub Actions to write commits to pull request branches.
+The file is currently stored under `tasks/`, not `.github/workflows/`, so GitHub Actions does not discover it as a workflow in this repository. To run it in a repository, place the workflow file in that repository's `.github/workflows/` directory. The caller repository must allow GitHub Actions to write commits to pull request branches.
 
 ### Publish a package and send a notification (legacy)
 
-File: [`.github/workflows/npm-publish-and-notify-reusable.yml`](.github/workflows/npm-publish-and-notify-reusable.yml)
+File: [`.github/workflows/npm-publish-and-notify-reusable.yml`](.github/workflows/npm-publish-and-notify-reusable.yml) on `main`.
 
 The `main` version installs dependencies, builds the package, publishes it with `yarn publish --access=public`, then sends a notification after a successful publish.
 
