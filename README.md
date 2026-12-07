@@ -1,1 +1,74 @@
 # github-workflows
+
+Reusable GitHub Actions workflows used by Editor.js repositories.
+
+## Available workflows
+
+### Bump a package version in a pull request
+
+File: [`tasks/bump-node-package-version-in-pr.yml`](tasks/bump-node-package-version-in-pr.yml)
+
+This workflow runs on `pull_request`. It compares the package version in the pull request with the base branch. If the version is unchanged, it increments the patch version with Yarn and commits the change to the pull request branch. If the version was already changed in the pull request, it stops without adding another bump.
+
+Call it from a repository workflow with:
+
+```yaml
+jobs:
+  bump-version:
+    uses: codex-team/github-workflows/tasks/bump-node-package-version-in-pr.yml@main
+```
+
+The calling repository must allow GitHub Actions to write commits to pull request branches.
+
+### Publish a package and send a notification (legacy)
+
+File: [`.github/workflows/npm-publish-and-notify-reusable.yml`](.github/workflows/npm-publish-and-notify-reusable.yml)
+
+The `main` version installs dependencies, builds the package, publishes it with `yarn publish --access=public`, then sends a notification after a successful publish.
+
+Required caller secrets:
+
+- `NPM_TOKEN`
+- `CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT`
+
+This version uses an npm access token and is kept for repositories that have not migrated.
+
+Call it with:
+
+```yaml
+jobs:
+  publish:
+    uses: codex-team/github-workflows/.github/workflows/npm-publish-and-notify-reusable.yml@main
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT: ${{ secrets.CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT }}
+```
+
+### Publish a package and send a notification (v2, Trusted Publishing)
+
+File: [`.github/workflows/npm-publish-and-notify-reusable.yml`](https://github.com/codex-team/github-workflows/blob/v2/.github/workflows/npm-publish-and-notify-reusable.yml) on the `v2` branch.
+
+The `v2` workflow installs dependencies, builds the package, publishes with npm Trusted Publishing (OIDC) and provenance, then sends a notification after a successful publish. It uses Node.js 22 and does not require an `NPM_TOKEN`.
+
+The calling workflow must grant OIDC access and pass the notification secret:
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    uses: codex-team/github-workflows/.github/workflows/npm-publish-and-notify-reusable.yml@v2
+    secrets:
+      CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT: ${{ secrets.CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT }}
+```
+
+Before migrating, configure npm Trusted Publishing for the package with the calling repository and workflow filename. The filename is the caller's file in `.github/workflows/`, not this reusable workflow's filename.
+
+## Versioning and migration
+
+- `@main` keeps the legacy token-based publishing workflow for existing repositories.
+- `@v2` is the new major version and uses Trusted Publishing.
+- Keep the `v2` branch separate from `main` while repositories still depend on the legacy `@main` workflow. Apply v2 fixes to the `v2` branch; do not merge the v2 publishing implementation into `main`, because that would change the workflow used by legacy callers.
+- Migrate a repository by configuring its npm Trusted Publisher, granting `id-token: write` in the caller workflow, switching the reusable workflow reference to `@v2`, and removing the `NPM_TOKEN` secret.
