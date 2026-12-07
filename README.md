@@ -1,6 +1,6 @@
 # github-workflows
 
-Reusable GitHub Actions workflows and workflow templates used by Editor.js repositories.
+Reusable GitHub Actions workflows and workflow templates.
 
 ## Available workflow files
 
