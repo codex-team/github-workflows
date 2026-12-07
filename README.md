@@ -57,7 +57,7 @@ File: [`.github/workflows/npm-publish-and-notify-reusable.yml`](https://github.c
 
 The `v2` workflow installs dependencies, builds the package, publishes with npm Trusted Publishing (OIDC) and provenance, then sends a notification after a successful publish. It uses Node.js 22 and does not require an `NPM_TOKEN`.
 
-The calling workflow must grant OIDC access and pass the notification secret:
+The caller must choose the npm dist-tag with the required `dist_tag` input, grant OIDC access, and pass the notification secret. For a stable 2.x release while 3.x is published under `next`, use `latest`:
 
 ```yaml
 permissions:
@@ -67,6 +67,8 @@ permissions:
 jobs:
   publish:
     uses: codex-team/github-workflows/.github/workflows/npm-publish-and-notify-reusable.yml@v2
+    with:
+      dist_tag: latest
     secrets:
       CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT: ${{ secrets.CODEX_BOT_NOTIFY_EDITORJS_PUBLIC_CHAT }}
 ```
@@ -78,4 +80,4 @@ Before migrating, configure npm Trusted Publishing for the package with the call
 - `@main` keeps the legacy token-based publishing workflow for existing repositories.
 - `@v2` is the new major version and uses Trusted Publishing.
 - Keep the `v2` branch separate from `main` while repositories still depend on the legacy `@main` workflow. Apply v2 fixes to the `v2` branch; do not merge the v2 publishing implementation into `main`, because that would change the workflow used by legacy callers.
-- Migrate a repository by configuring its npm Trusted Publisher, granting `id-token: write` in the caller workflow, switching the reusable workflow reference to `@v2`, and removing the `NPM_TOKEN` secret.
+- Migrate a repository by configuring its npm Trusted Publisher, granting `id-token: write` in the caller workflow, switching the reusable workflow reference to `@v2`, choosing a `dist_tag`, and removing the `NPM_TOKEN` secret.
