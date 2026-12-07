@@ -10,7 +10,7 @@ File: [`tasks/bump-node-package-version-in-pr.yml`](tasks/bump-node-package-vers
 
 This file compares the package version in a pull request with the base branch. If the version is unchanged, it increments the patch version with Yarn and commits the change to the pull request branch. If the version was already changed in the pull request, it stops without adding another bump.
 
-The file is currently stored under `tasks/`, not `.github/workflows/`, so GitHub Actions does not discover it as a workflow in this repository. To use it, copy it into the consuming repository's `.github/workflows/` directory. The workflow needs `contents: write) permission to commit the version bump.
+The file is currently stored under `tasks/`, not `.github/workflows/`, so GitHub Actions does not discover it as a workflow in this repository. To use it, copy it into the consuming repository's `.github/workflows/` directory. The workflow needs the `contents: write` permission to commit the version bump.
 
 For example, from the root of the consuming repository:
 
